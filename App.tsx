@@ -5,20 +5,34 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { errorMessage, initDatabase, repo } from './src/data';
 import { SettingsProvider } from './src/context/Settings';
 import { ToastProvider } from './src/context/Toast';
-import { ErrorView, LoadingView } from './src/components/Layout';
+import BootScreen from './src/components/BootScreen';
+import { ErrorView } from './src/components/Layout';
 import AppNavigator from './src/navigation/AppNavigator';
 
-/** Opens the database (creating and migrating it on first launch) before showing any screen. */
+/**
+ * Gate that boots the data layer and shows the animated BootScreen while it works.
+ * Each real step reports itself: opening + migrating the database, generating the
+ * month's rent charges, then preloading settings (which the SettingsProvider would
+ * otherwise do itself, so screens never see a bare spinner).
+ */
 function Boot({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [step, setStep] = useState(0);
+  const [exiting, setExiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const boot = useCallback(async () => {
+    setExiting(false);
+    setStep(0);
+    setError(null);
     try {
-      setError(null);
       await initDatabase();
+      setStep(1);
       await repo.ledger.ensureRentCharges();
-      setReady(true);
+      setStep(2);
+      await repo.settings.getAll(); // warm the SettingsProvider's load
+      setStep(3);
+      setExiting(true);
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -37,7 +51,7 @@ function Boot({ children }: { children: React.ReactNode }) {
   }, [ready]);
 
   if (error) return <ErrorView message={error} onRetry={boot} />;
-  if (!ready) return <LoadingView label="Opening your records…" />;
+  if (!ready) return <BootScreen step={step} exiting={exiting} onExited={() => setReady(true)} />;
   return <>{children}</>;
 }
 

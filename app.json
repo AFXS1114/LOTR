@@ -5,8 +5,19 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#172E4E",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./Assets/loading-screen.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#172E4E"
+    },
     "android": {
-      "package": "com.lotr.landlord"
+      "package": "com.lotr.landlord",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#172E4E"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.lotr.landlord"
