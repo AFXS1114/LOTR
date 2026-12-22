@@ -21,6 +21,18 @@
     },
     "ios": {
       "bundleIdentifier": "com.lotr.landlord"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "20437670-34f1-46f2-a0f2-627449a54821"
+      }
+    },
+    "owner": "afxs14",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/20437670-34f1-46f2-a0f2-627449a54821"
     }
   }
 }
