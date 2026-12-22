@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, space } from '../theme/theme';
 import { formatDate, parseISODate, toISODate } from '../domain/dates';
 import { Button } from './Button';
@@ -171,6 +172,7 @@ export function SelectField<V extends string>({
   emptyText?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const insets = useSafeAreaInsets();
   const selected = options.find((o) => o.value === value);
   return (
     <FieldShell label={label} error={error} helper={helper}>
@@ -188,7 +190,7 @@ export function SelectField<V extends string>({
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)} />
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: space.xl + insets.bottom }]}>
           <T variant="h2" style={{ marginBottom: space.md }}>
             {label}
           </T>
