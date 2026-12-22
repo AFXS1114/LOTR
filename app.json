@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#172E4E",
-    "icon": "./assets/icon.png",
+    "icon": "./Assets/icon.png",
     "splash": {
       "image": "./Assets/loading-screen.png",
       "resizeMode": "cover",
@@ -15,7 +15,7 @@
     "android": {
       "package": "com.lotr.landlord",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/icon.png",
+        "foregroundImage": "./Assets/icon.png",
         "backgroundColor": "#172E4E"
       }
     },
