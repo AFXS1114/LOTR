@@ -27,6 +27,7 @@ export interface Tenant extends Audit {
   email: string;
   emergencyContact: string;
   notes: string;
+  photoUri: string | null;
 }
 
 export interface Lease extends Audit {

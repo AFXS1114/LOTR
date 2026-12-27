@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { repo } from '../data';
 import { useFocusQuery } from '../hooks/useFocusQuery';
 import { useSettings } from '../context/Settings';
@@ -7,6 +8,7 @@ import { useRootNav } from '../navigation/types';
 import { Badge, Card, EmptyState, ErrorView, Fab, LoadingView, Screen } from '../components/Layout';
 import { TextField } from '../components/Fields';
 import { T } from '../components/Text';
+import { colors, space } from '../theme/theme';
 
 export default function TenantsScreen() {
   const nav = useRootNav();
@@ -51,6 +53,13 @@ export default function TenantsScreen() {
               shown.map(({ tenant, activeLeases, balanceMinor, overdueMinor }) => (
                 <Card key={tenant.id} onPress={() => nav.navigate('TenantDetail', { tenantId: tenant.id })}>
                   <View style={styles.row}>
+                    <View style={styles.avatar}>
+                      {tenant.photoUri ? (
+                        <Image source={{ uri: tenant.photoUri }} style={styles.avatarImg} />
+                      ) : (
+                        <Ionicons name="person-outline" size={20} color={colors.muted} />
+                      )}
+                    </View>
                     <View style={{ flex: 1, paddingRight: 12 }}>
                       <T variant="title">{tenant.fullName}</T>
                       <T variant="caption" tone="muted">
@@ -76,4 +85,20 @@ export default function TenantsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', alignItems: 'center' } });
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  avatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.neutralTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    marginRight: space.md,
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+  },
+});

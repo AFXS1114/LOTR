@@ -153,7 +153,14 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX idx_mother_bills_updated ON mother_bills(updated_at);
     `,
   },
-  // Future: { version: 4, name: 'sync metadata', sql: `...` } — add sync tables/columns here.
+  {
+    version: 4,
+    name: 'tenant photo',
+    sql: `
+      ALTER TABLE tenants ADD COLUMN photo_uri TEXT;
+    `,
+  },
+  // Future: { version: 5, name: 'sync metadata', sql: `...` } — add sync tables/columns here.
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

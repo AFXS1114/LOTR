@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, View } from 'react-native';
+import { Image, Linking, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { repo, errorMessage } from '../data';
 import { RootStackParamList } from '../navigation/types';
@@ -11,6 +12,7 @@ import { Button } from '../components/Button';
 import { confirm } from '../components/confirm';
 import { Badge, Card, ErrorView, KeyValue, LoadingView, Screen, SectionTitle } from '../components/Layout';
 import { T } from '../components/Text';
+import { colors, space } from '../theme/theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TenantDetail'>;
 
@@ -60,7 +62,18 @@ export default function TenantDetailScreen({ route, navigation }: Props) {
   return (
     <Screen>
       <Card>
-        <T variant="h1">{tenant.fullName}</T>
+        <View style={styles.headerRow}>
+          <View style={styles.avatar}>
+            {tenant.photoUri ? (
+              <Image source={{ uri: tenant.photoUri }} style={styles.avatarImg} />
+            ) : (
+              <Ionicons name="person-outline" size={26} color={colors.muted} />
+            )}
+          </View>
+          <T variant="h1" style={{ flex: 1 }}>
+            {tenant.fullName}
+          </T>
+        </View>
         {tenant.phone ? <KeyValue label="Phone" value={tenant.phone} /> : null}
         {tenant.email ? <KeyValue label="Email" value={tenant.email} /> : null}
         {tenant.emergencyContact ? <KeyValue label="Emergency contact" value={tenant.emergencyContact} /> : null}
@@ -134,3 +147,25 @@ export default function TenantDetailScreen({ route, navigation }: Props) {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    marginBottom: space.xs,
+  },
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.neutralTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
+  },
+});

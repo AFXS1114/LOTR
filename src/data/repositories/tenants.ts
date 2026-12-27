@@ -10,6 +10,7 @@ interface TenantRow {
   email: string;
   emergency_contact: string;
   notes: string;
+  photo_uri: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -21,6 +22,7 @@ export const toTenant = (r: TenantRow): Tenant => ({
   email: r.email,
   emergencyContact: r.emergency_contact,
   notes: r.notes,
+  photoUri: r.photo_uri ?? null,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -31,6 +33,7 @@ export interface TenantInput {
   email: string;
   emergencyContact: string;
   notes: string;
+  photoUri?: string | null;
 }
 
 function validate(input: TenantInput): TenantInput {
@@ -42,6 +45,7 @@ function validate(input: TenantInput): TenantInput {
     email: input.email.trim(),
     emergencyContact: input.emergencyContact.trim(),
     notes: input.notes.trim(),
+    photoUri: input.photoUri?.trim() || null,
   };
 }
 
@@ -65,9 +69,9 @@ export async function create(input: TenantInput): Promise<Tenant> {
   const now = nowIso();
   const db = await getDb();
   await db.runAsync(
-    `INSERT INTO tenants (id, full_name, phone, email, emergency_contact, notes, created_at, updated_at, deleted)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-    [id, v.fullName, v.phone, v.email, v.emergencyContact, v.notes, now, now],
+    `INSERT INTO tenants (id, full_name, phone, email, emergency_contact, notes, photo_uri, created_at, updated_at, deleted)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+    [id, v.fullName, v.phone, v.email, v.emergencyContact, v.notes, v.photoUri ?? null, now, now],
   );
   return (await get(id))!;
 }
@@ -76,9 +80,9 @@ export async function update(id: string, input: TenantInput): Promise<void> {
   const v = validate(input);
   const db = await getDb();
   await db.runAsync(
-    `UPDATE tenants SET full_name = ?, phone = ?, email = ?, emergency_contact = ?, notes = ?, updated_at = ?
+    `UPDATE tenants SET full_name = ?, phone = ?, email = ?, emergency_contact = ?, notes = ?, photo_uri = ?, updated_at = ?
      WHERE id = ? AND deleted = 0`,
-    [v.fullName, v.phone, v.email, v.emergencyContact, v.notes, nowIso(), id],
+    [v.fullName, v.phone, v.email, v.emergencyContact, v.notes, v.photoUri ?? null, nowIso(), id],
   );
 }
 

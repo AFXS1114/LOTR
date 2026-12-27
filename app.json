@@ -22,6 +22,15 @@
     "ios": {
       "bundleIdentifier": "com.lotr.landlord"
     },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow RentApp to access your photos to upload a tenant photo.",
+          "cameraPermission": "Allow RentApp to use the camera to capture a tenant photo."
+        }
+      ]
+    ],
     "extra": {
       "eas": {
         "projectId": "20437670-34f1-46f2-a0f2-627449a54821"
