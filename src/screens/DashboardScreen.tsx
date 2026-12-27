@@ -24,7 +24,7 @@ export default function DashboardScreen() {
         <Card>
           <EmptyState
             icon="home-outline"
-            title="Welcome to LOTR"
+            title="Welcome to RentApp"
             message="Start by adding the rooms you rent out. Then add tenants and move them in to start tracking rent."
             actionLabel="Add your first room"
             onAction={() => nav.navigate('RoomForm')}

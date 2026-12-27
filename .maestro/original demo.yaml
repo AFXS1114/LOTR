@@ -1,0 +1,294 @@
+appId: com.lotr.landlord
+name: LOTR Complete App Demo
+tags:
+  - demo
+  - e2e
+---
+# 1. Launch app with a clean state and wait for BootScreen to finish
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Welcome to LOTR"
+    timeout: 15000
+
+# 2. Configure Settings first (Currency, Water/Power rates, Default due day, Default room rate)
+- tapOn: "Settings"
+- assertVisible: "Currency"
+- tapOn: "Currency:.*"
+- assertVisible: "PHP"
+- tapOn: "PHP"
+- tapOn:
+    text: "Water rate"
+    index: 1
+- eraseText: 10
+- inputText: "25"
+- tapOn:
+    text: "Power rate"
+    index: 1
+- eraseText: 10
+- inputText: "12.50"
+- tapOn:
+    text: "Default rent due day"
+    index: 1
+- eraseText: 5
+- inputText: "5"
+- tapOn:
+    text: "Rate for new rooms"
+    index: 1
+- eraseText: 10
+- inputText: "3500"
+- hideKeyboard
+- tapOn: "Save settings"
+- assertVisible: "Settings saved"
+
+# 3. Add first room from Dashboard empty state
+- tapOn: "Home"
+- tapOn: "Add your first room"
+- tapOn: "e.g. 101 or Room A"
+- inputText: "101"
+- tapOn:
+    text: "Monthly rate"
+    index: 1
+- eraseText: 10
+- inputText: "4500"
+- tapOn: "Floor, size, inclusions.*"
+- inputText: "Corner room with balcony"
+- hideKeyboard
+- tapOn: "Add room"
+- assertVisible: "Room 101 added"
+
+# 4. Rooms tab: Add second room, test filters, and edit room
+- tapOn: "Rooms"
+- tapOn: "Add room"
+- tapOn: "e.g. 101 or Room A"
+- inputText: "102"
+- tapOn: "Floor, size, inclusions.*"
+- inputText: "Ground floor"
+- hideKeyboard
+- tapOn: "Add room"
+- assertVisible: "Room 102 added"
+
+# Test Rooms segmented filters
+- tapOn: "Available \\(2\\)"
+- assertVisible: "Room 101"
+- assertVisible: "Room 102"
+- tapOn: "Occupied \\(0\\)"
+- assertVisible: "No occupied rooms"
+- tapOn: "All \\(2\\)"
+
+# Edit Room 102
+- tapOn: "Room 102"
+- scrollUntilVisible:
+    element: "Edit room"
+    direction: DOWN
+- tapOn: "Edit room"
+- tapOn:
+    text: "Monthly rate"
+    index: 1
+- eraseText: 10
+- inputText: "3800"
+- hideKeyboard
+- tapOn: "Save changes"
+- assertVisible: "Room updated"
+- back
+
+# 5. Tenants tab: Add tenants, search, and edit tenant
+- tapOn: "Tenants"
+- tapOn: "Add a tenant"
+- tapOn:
+    text: "Full name"
+    index: 1
+- inputText: "Alice Rivera"
+- tapOn:
+    text: "Phone"
+    index: 1
+- inputText: "09171234567"
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: "alice@example.com"
+- tapOn: "Name and number \\(optional\\)"
+- inputText: "Bob Rivera 09179876543"
+- tapOn: "Occupation, house rules agreed, etc."
+- inputText: "Works night shift"
+- hideKeyboard
+- tapOn: "Add tenant"
+- assertVisible: "Alice Rivera added"
+
+# Add second tenant via FAB
+- tapOn: "Add tenant"
+- tapOn:
+    text: "Full name"
+    index: 1
+- inputText: "Carlos Mendez"
+- tapOn:
+    text: "Phone"
+    index: 1
+- inputText: "09181112222"
+- hideKeyboard
+- tapOn: "Add tenant"
+- assertVisible: "Carlos Mendez added"
+
+# Search tenants
+- tapOn: "Name, phone, or room"
+- inputText: "Alice"
+- assertVisible: "Alice Rivera"
+- assertNotVisible: "Carlos Mendez"
+- eraseText: 10
+- hideKeyboard
+
+# Edit Carlos Mendez
+- tapOn: "Carlos Mendez"
+- scrollUntilVisible:
+    element: "Edit tenant"
+    direction: DOWN
+- tapOn: "Edit tenant"
+- tapOn:
+    text: "Email"
+    index: 1
+- inputText: "carlos@example.com"
+- hideKeyboard
+- tapOn: "Save changes"
+- assertVisible: "Tenant updated"
+- back
+
+# 6. Move In: Assign Room 101 to Alice Rivera
+- tapOn: "Alice Rivera"
+- tapOn: "Assign a room"
+- tapOn: "Room: Select.*"
+- tapOn: "Room 101"
+- tapOn:
+    text: "Security deposit \\(optional\\)"
+    index: 1
+- inputText: "4500"
+- hideKeyboard
+- tapOn: "Confirm move-in"
+- assertVisible: "Alice Rivera moved into Room 101"
+- back
+
+# 7. Meter Readings: Record baseline in previous month, then bill current month
+- tapOn: "Rooms"
+- tapOn: "Room 101"
+- tapOn: "Record"
+- tapOn: "Previous month"
+- tapOn:
+    text: "Current reading \\(m³\\)"
+    index: 1
+- inputText: "100"
+- tapOn:
+    text: "Current reading \\(kWh\\)"
+    index: 1
+- inputText: "500"
+- hideKeyboard
+- tapOn: "Save readings"
+- assertVisible: "Saved as the starting reading"
+
+# Record current month readings to generate utility bills
+- tapOn: "Next month"
+- tapOn:
+    text: "Current reading \\(m³\\)"
+    index: 1
+- inputText: "112"
+- tapOn:
+    text: "Current reading \\(kWh\\)"
+    index: 1
+- inputText: "540"
+- hideKeyboard
+- tapOn: "Save readings"
+- assertVisible: "Saved. Billed"
+- back
+- back
+
+# 8. Dues & Ledger: Filter dues, add a one-off charge, record payments, delete charge/payment
+- tapOn: "Dues"
+- tapOn: "Overdue"
+- tapOn: "All"
+- tapOn: "Owing"
+- tapOn: "Alice Rivera"
+
+# Add one-off charge
+- tapOn: "Add charge"
+- tapOn: "e.g. Repair of broken window"
+- inputText: "Key replacement"
+- tapOn:
+    text: "Amount"
+    index: 1
+- inputText: "250"
+- hideKeyboard
+- tapOn: "Add charge"
+- assertVisible: "Charge of"
+
+# Record partial payment (Bank)
+- tapOn: "Record payment"
+- tapOn:
+    text: "Amount received"
+    index: 1
+- inputText: "2000"
+- tapOn: "Bank"
+- tapOn: "Reference number, which month, etc."
+- inputText: "Partial rent"
+- hideKeyboard
+- tapOn: "Save payment"
+- assertVisible: "Payment of"
+
+# Record another payment (E-wallet) and then delete it to demo payment deletion
+- tapOn: "Record payment"
+- tapOn:
+    text: "Amount received"
+    index: 1
+- inputText: "500"
+- tapOn: "E-wallet"
+- hideKeyboard
+- tapOn: "Save payment"
+- scrollUntilVisible:
+    element: "Delete payment"
+    direction: DOWN
+- tapOn:
+    text: "Delete payment"
+    index: 0
+- tapOn: "Delete payment"
+- assertVisible: "Payment deleted"
+
+# Delete the one-off charge to demo charge deletion
+- scrollUntilVisible:
+    element: "Delete charge"
+    direction: UP
+- tapOn: "Delete charge"
+- tapOn: "Delete charge"
+- assertVisible: "Charge deleted"
+- back
+
+# 9. Dashboard overview & Move Out
+- tapOn: "Home"
+- assertVisible: "Still to collect"
+- assertVisible: "Collected this month"
+- assertVisible: "Your rooms"
+- tapOn: "Room 101.*"
+- tapOn: "Move tenant out"
+- tapOn: "Move out"
+- tapOn: "Move out"
+- assertVisible: "Alice Rivera moved out of Room 101"
+- back
+
+# 10. Delete unused room (Room 102) & tenant (Carlos Mendez)
+- tapOn: "Rooms"
+- tapOn: "Room 102"
+- scrollUntilVisible:
+    element: "Delete room"
+    direction: DOWN
+- tapOn: "Delete room"
+- tapOn: "Delete room"
+- assertVisible: "Room 102 deleted"
+
+- tapOn: "Tenants"
+- tapOn: "Carlos Mendez"
+- scrollUntilVisible:
+    element: "Delete tenant"
+    direction: DOWN
+- tapOn: "Delete tenant"
+- tapOn: "Delete tenant"
+- assertVisible: "Carlos Mendez deleted"
+
+# End on Home dashboard
+- tapOn: "Home"
+- assertVisible: "Still to collect"

@@ -180,12 +180,14 @@ export async function removePayment(id: string): Promise<void> {
 
 export interface ChargeInput {
   leaseId: string;
+  type?: Charge['type'];
+  period?: string;
   description: string;
   amountMinor: number;
   dueDate: string;
 }
 
-/** Manual one-off charge (repairs, late fee, etc.). */
+/** Manual one-off charge (repairs, late fee, or utility charge from mother bill). */
 export async function addCharge(input: ChargeInput): Promise<void> {
   const description = input.description.trim();
   if (!description) throw new DomainError('Describe what this charge is for.');
@@ -193,22 +195,27 @@ export async function addCharge(input: ChargeInput): Promise<void> {
     throw new DomainError('Charge amount must be more than zero.');
   }
   if (!isValidISODate(input.dueDate)) throw new DomainError('Enter a valid due date.');
+  const type = input.type ?? 'other';
+  const period = input.period ?? input.dueDate.slice(0, 7);
   const db = await getDb();
   const now = nowIso();
   await db.runAsync(
     `INSERT INTO charges (id, lease_id, type, period, description, amount_minor, due_date, reading_id, created_at, updated_at, deleted)
-     VALUES (?, ?, 'other', ?, ?, ?, ?, NULL, ?, ?, 0)`,
-    [newId(), input.leaseId, input.dueDate.slice(0, 7), description, input.amountMinor, input.dueDate, now, now],
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, 0)`,
+    [newId(), input.leaseId, type, period, description, input.amountMinor, input.dueDate, now, now],
   );
 }
 
-/** Only manual charges can be removed directly. Rent is automatic; utility charges go with their reading. */
+/** Only manual charges can be removed directly. Rent is automatic; reading-linked charges go with their reading. */
 export async function removeCharge(id: string): Promise<void> {
   const db = await getDb();
-  const row = await db.getFirstAsync<{ type: string }>('SELECT type FROM charges WHERE id = ? AND deleted = 0', [id]);
+  const row = await db.getFirstAsync<{ type: string; reading_id: string | null }>(
+    'SELECT type, reading_id FROM charges WHERE id = ? AND deleted = 0',
+    [id],
+  );
   if (!row) return;
-  if (row.type !== 'other') {
-    throw new DomainError('Rent and utility charges can’t be deleted here. Delete the meter reading instead.');
+  if (row.type === 'rent' || row.reading_id) {
+    throw new DomainError('Rent and meter-reading charges can’t be deleted here. Delete the meter reading instead.');
   }
   await db.runAsync('UPDATE charges SET deleted = 1, updated_at = ? WHERE id = ?', [nowIso(), id]);
 }

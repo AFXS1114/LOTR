@@ -14,9 +14,6 @@ tags:
 # 2. Configure Settings first (Currency, Water/Power rates, Default due day, Default room rate)
 - tapOn: "Settings"
 - assertVisible: "Currency"
-- tapOn: "Currency:.*"
-- assertVisible: "PHP"
-- tapOn: "PHP"
 - tapOn:
     text: "Water rate"
     index: 1
@@ -195,15 +192,15 @@ tags:
 - inputText: "540"
 - hideKeyboard
 - tapOn: "Save readings"
-- assertVisible: "Saved. Billed"
+- assertVisible: "Saved\\. Billed.*"
 - back
 - back
 
 # 8. Dues & Ledger: Filter dues, add a one-off charge, record payments, delete charge/payment
 - tapOn: "Dues"
-- tapOn: "Overdue"
-- tapOn: "All"
-- tapOn: "Owing"
+- tapOn: "Overdue( \\(\\d+\\))?"
+- tapOn: "All( \\(\\d+\\))?"
+- tapOn: "Owing( \\(\\d+\\))?"
 - tapOn: "Alice Rivera"
 
 # Add one-off charge
@@ -216,7 +213,7 @@ tags:
 - inputText: "250"
 - hideKeyboard
 - tapOn: "Add charge"
-- assertVisible: "Charge of"
+- assertVisible: "Charge of.*"
 
 # Record partial payment (Bank)
 - tapOn: "Record payment"
@@ -229,7 +226,7 @@ tags:
 - inputText: "Partial rent"
 - hideKeyboard
 - tapOn: "Save payment"
-- assertVisible: "Payment of"
+- assertVisible: "Payment of.*"
 
 # Record another payment (E-wallet) and then delete it to demo payment deletion
 - tapOn: "Record payment"

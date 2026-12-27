@@ -52,7 +52,7 @@ function Tabs() {
         ),
       })}
     >
-      <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'LOTR', tabBarLabel: 'Home' }} />
+      <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'RentApp', tabBarLabel: 'Home' }} />
       <Tab.Screen name="Rooms" component={RoomsScreen} />
       <Tab.Screen name="Tenants" component={TenantsScreen} />
       <Tab.Screen name="Dues" component={DuesScreen} />

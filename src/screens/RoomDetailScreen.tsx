@@ -37,6 +37,11 @@ export default function RoomDetailScreen({ route, navigation }: Props) {
   const { room, leases, readings } = data;
   const active = leases.find((l) => l.status === 'active') ?? null;
   const past = leases.filter((l) => l.status === 'ended');
+  const hasAnySubmeter = room.hasWaterSubmeter || room.hasPowerSubmeter;
+  const submeterLabels = [
+    room.hasWaterSubmeter ? 'Water' : null,
+    room.hasPowerSubmeter ? 'Power' : null,
+  ].filter(Boolean);
 
   const deleteRoom = () =>
     confirm({
@@ -65,6 +70,9 @@ export default function RoomDetailScreen({ route, navigation }: Props) {
         <T tone="muted" style={{ marginTop: 4 }}>
           {money(room.monthlyRateMinor)} / month
         </T>
+        <T variant="caption" tone="muted" style={{ marginTop: 4 }}>
+          Submeters: {submeterLabels.length ? submeterLabels.join(' & ') : 'None'}
+        </T>
         {room.notes ? <T style={{ marginTop: 8 }}>{room.notes}</T> : null}
       </Card>
 
@@ -86,8 +94,16 @@ export default function RoomDetailScreen({ route, navigation }: Props) {
         <Button title="Move a tenant in" icon="key-outline" onPress={() => navigation.navigate('MoveIn', { roomId: room.id })} />
       )}
 
-      <SectionTitle title="Meter readings" actionLabel="Record" onAction={() => navigation.navigate('MeterReading', { roomId: room.id })} />
-      {readings.length === 0 ? (
+      <SectionTitle
+        title="Meter readings"
+        actionLabel={hasAnySubmeter ? 'Record' : undefined}
+        onAction={hasAnySubmeter ? () => navigation.navigate('MeterReading', { roomId: room.id }) : undefined}
+      />
+      {!hasAnySubmeter && readings.length === 0 ? (
+        <Card>
+          <T tone="muted">No utility submeters enabled for this room. Enable them in Edit room to track water or power.</T>
+        </Card>
+      ) : readings.length === 0 ? (
         <Card>
           <T tone="muted">No readings yet. Record the first water and power readings to start billing utilities.</T>
         </Card>

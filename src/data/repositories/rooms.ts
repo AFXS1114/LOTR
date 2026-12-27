@@ -8,6 +8,8 @@ interface RoomRow {
   name: string;
   monthly_rate_minor: number;
   notes: string;
+  has_water_submeter: number;
+  has_power_submeter: number;
   created_at: string;
   updated_at: string;
 }
@@ -17,6 +19,8 @@ const toRoom = (r: RoomRow): Room => ({
   name: r.name,
   monthlyRateMinor: r.monthly_rate_minor,
   notes: r.notes,
+  hasWaterSubmeter: r.has_water_submeter === 1,
+  hasPowerSubmeter: r.has_power_submeter === 1,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -25,6 +29,8 @@ export interface RoomInput {
   name: string;
   monthlyRateMinor: number;
   notes: string;
+  hasWaterSubmeter: boolean;
+  hasPowerSubmeter: boolean;
 }
 
 function validate(input: RoomInput): RoomInput {
@@ -33,7 +39,13 @@ function validate(input: RoomInput): RoomInput {
   if (!Number.isInteger(input.monthlyRateMinor) || input.monthlyRateMinor < 0) {
     throw new DomainError('Monthly rate must be zero or more.');
   }
-  return { name, monthlyRateMinor: input.monthlyRateMinor, notes: input.notes.trim() };
+  return {
+    name,
+    monthlyRateMinor: input.monthlyRateMinor,
+    notes: input.notes.trim(),
+    hasWaterSubmeter: input.hasWaterSubmeter,
+    hasPowerSubmeter: input.hasPowerSubmeter,
+  };
 }
 
 async function assertNameFree(x: Exec, name: string, exceptId?: string) {
@@ -65,9 +77,18 @@ export async function create(input: RoomInput): Promise<Room> {
   await transaction(async (tx) => {
     await assertNameFree(tx, v.name);
     await tx.runAsync(
-      `INSERT INTO rooms (id, name, monthly_rate_minor, notes, created_at, updated_at, deleted)
-       VALUES (?, ?, ?, ?, ?, ?, 0)`,
-      [id, v.name, v.monthlyRateMinor, v.notes, now, now],
+      `INSERT INTO rooms (id, name, monthly_rate_minor, notes, has_water_submeter, has_power_submeter, created_at, updated_at, deleted)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+      [
+        id,
+        v.name,
+        v.monthlyRateMinor,
+        v.notes,
+        v.hasWaterSubmeter ? 1 : 0,
+        v.hasPowerSubmeter ? 1 : 0,
+        now,
+        now,
+      ],
     );
   });
   return (await get(id))!;
@@ -78,8 +99,8 @@ export async function update(id: string, input: RoomInput): Promise<void> {
   await transaction(async (tx) => {
     await assertNameFree(tx, v.name, id);
     await tx.runAsync(
-      `UPDATE rooms SET name = ?, monthly_rate_minor = ?, notes = ?, updated_at = ? WHERE id = ? AND deleted = 0`,
-      [v.name, v.monthlyRateMinor, v.notes, nowIso(), id],
+      `UPDATE rooms SET name = ?, monthly_rate_minor = ?, notes = ?, has_water_submeter = ?, has_power_submeter = ?, updated_at = ? WHERE id = ? AND deleted = 0`,
+      [v.name, v.monthlyRateMinor, v.notes, v.hasWaterSubmeter ? 1 : 0, v.hasPowerSubmeter ? 1 : 0, nowIso(), id],
     );
   });
 }

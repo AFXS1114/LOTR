@@ -124,7 +124,36 @@ const MIGRATIONS: Migration[] = [
       ${seed('default_room_rate_minor', '0')}
     `,
   },
-  // Future: { version: 2, name: 'sync metadata', sql: `...` } — add sync tables/columns here.
+  {
+    version: 2,
+    name: 'room submeters and mother readings',
+    sql: `
+      ALTER TABLE rooms ADD COLUMN has_water_submeter INTEGER NOT NULL DEFAULT 1;
+      ALTER TABLE rooms ADD COLUMN has_power_submeter INTEGER NOT NULL DEFAULT 1;
+      ${seed('mother_water_prev_x100', '0')}
+      ${seed('mother_water_curr_x100', '0')}
+      ${seed('mother_water_bill_minor', '0')}
+      ${seed('mother_power_prev_x100', '0')}
+      ${seed('mother_power_curr_x100', '0')}
+      ${seed('mother_power_bill_minor', '0')}
+    `,
+  },
+  {
+    version: 3,
+    name: 'mother bills table',
+    sql: `
+      CREATE TABLE mother_bills (
+        id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('water','power')),
+        period TEXT NOT NULL,
+        consumed_x100 INTEGER NOT NULL,
+        rate_minor INTEGER NOT NULL,${AUDIT}
+      );
+      CREATE UNIQUE INDEX idx_mother_bills_kind_period ON mother_bills(kind, period) WHERE deleted = 0;
+      CREATE INDEX idx_mother_bills_updated ON mother_bills(updated_at);
+    `,
+  },
+  // Future: { version: 4, name: 'sync metadata', sql: `...` } — add sync tables/columns here.
 ];
 
 export async function migrate(db: SQLiteDatabase): Promise<void> {

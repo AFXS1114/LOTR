@@ -135,7 +135,10 @@ export default function MeterReadingScreen({ route }: Props) {
     );
   };
 
-  const zeroRate = settings.waterRateMinor === 0 || settings.powerRateMinor === 0;
+  const hasAnySubmeter = data.room.hasWaterSubmeter || data.room.hasPowerSubmeter;
+  const zeroRate =
+    (data.room.hasWaterSubmeter && settings.waterRateMinor === 0) ||
+    (data.room.hasPowerSubmeter && settings.powerRateMinor === 0);
   const newestIds = new Set((['water', 'power'] as const).map((k) => latest(k)?.id));
 
   return (
@@ -158,13 +161,16 @@ export default function MeterReadingScreen({ route }: Props) {
         </Pressable>
       </View>
 
-      {!data.hasTenant ? <InfoBanner message="This room is vacant. Readings are saved, but nothing is billed." tone="neutral" /> : null}
+      {!hasAnySubmeter ? (
+        <InfoBanner message="No water or power submeter is enabled for this room. Edit the room to enable submeters." tone="neutral" />
+      ) : null}
+      {hasAnySubmeter && !data.hasTenant ? <InfoBanner message="This room is vacant. Readings are saved, but nothing is billed." tone="neutral" /> : null}
       {zeroRate ? <InfoBanner message="A water or power rate is still zero. Set your rates in Settings, or those readings will bill ₱0." /> : null}
       <ErrorBanner message={formError} />
 
-      {meter('water', water, setWater, errors.water)}
-      {meter('power', power, setPower, errors.power)}
-      <Button title="Save readings" icon="save-outline" onPress={save} loading={saving} />
+      {data.room.hasWaterSubmeter ? meter('water', water, setWater, errors.water) : null}
+      {data.room.hasPowerSubmeter ? meter('power', power, setPower, errors.power) : null}
+      {hasAnySubmeter ? <Button title="Save readings" icon="save-outline" onPress={save} loading={saving} /> : null}
 
       <SectionTitle title="History" />
       {data.readings.length === 0 ? (

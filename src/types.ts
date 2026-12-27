@@ -17,6 +17,8 @@ export interface Room extends Audit {
   name: string;
   monthlyRateMinor: number;
   notes: string;
+  hasWaterSubmeter: boolean;
+  hasPowerSubmeter: boolean;
 }
 
 export interface Tenant extends Audit {
@@ -75,6 +77,13 @@ export interface MeterReading extends Audit {
   isBaseline: boolean;
 }
 
+export interface MotherBill extends Audit {
+  kind: MeterKind;
+  period: string;
+  consumedX100: number;
+  rateMinor: number;
+}
+
 export interface AppSettings {
   currencyCode: string;
   currencySymbol: string;
@@ -82,4 +91,10 @@ export interface AppSettings {
   powerRateMinor: number;
   defaultDueDay: number;
   defaultRoomRateMinor: number;
+  motherWaterPrevX100: number;
+  motherWaterCurrX100: number;
+  motherWaterBillMinor: number;
+  motherPowerPrevX100: number;
+  motherPowerCurrX100: number;
+  motherPowerBillMinor: number;
 }

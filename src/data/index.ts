@@ -7,10 +7,11 @@ import * as leases from './repositories/leases';
 import * as ledger from './repositories/ledger';
 import * as readings from './repositories/readings';
 import * as overview from './repositories/overview';
+import * as motherBills from './repositories/motherBills';
 
 export { initDatabase } from './db';
 export { errorMessage, DomainError } from './errors';
-export const repo = { settings, rooms, tenants, leases, ledger, readings, overview };
+export const repo = { settings, rooms, tenants, leases, ledger, readings, overview, motherBills };
 export type { RoomWithStatus, TenantWithStatus, DashboardSummary } from './repositories/overview';
 export type { DueRow, LeaseLedger } from './repositories/ledger';
 export type { RecordResult } from './repositories/readings';
