@@ -54,7 +54,7 @@ export default function TenantsScreen() {
                     <View style={{ flex: 1, paddingRight: 12 }}>
                       <T variant="title">{tenant.fullName}</T>
                       <T variant="caption" tone="muted">
-                        {activeLeases.length ? activeLeases.map((l) => `Room ${l.roomName}`).join(', ') : 'No room assigned'}
+                        {activeLeases.length ? activeLeases.map((l) => l.roomName).join(', ') : 'No room assigned'}
                       </T>
                     </View>
                     {overdueMinor > 0 ? (

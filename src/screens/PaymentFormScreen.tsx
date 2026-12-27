@@ -61,7 +61,7 @@ export default function PaymentFormScreen({ route, navigation }: Props) {
       <Card>
         <T variant="h2">{lease.tenantName}</T>
         <T tone="muted" style={{ marginBottom: 8 }}>
-          Room {lease.roomName}
+          {lease.roomName}
         </T>
         <KeyValue label="Balance owed" value={money(owed)} valueTone={owed > 0 ? 'danger' : 'success'} />
         {owed > 0 ? <Button title={`Fill in ${money(owed)}`} variant="ghost" onPress={() => setAmount(toInputText(owed))} /> : null}

@@ -55,14 +55,19 @@ export default function DashboardScreen() {
               {money(data.overdueMinor)}
             </T>
           </View>
-          <View style={styles.heroCol}>
+          <Pressable
+            onPress={() => nav.navigate('Collections')}
+            accessibilityRole="button"
+            accessibilityLabel="Collected this month, tap to view collection records"
+            style={({ pressed }) => [styles.heroCol, pressed && { opacity: 0.75 }]}
+          >
             <T variant="caption" tone="white" style={{ opacity: 0.75 }}>
-              Collected this month
+              Collected this month ›
             </T>
             <T variant="title" tone="white">
               {money(data.collectedThisMonthMinor)}
             </T>
-          </View>
+          </Pressable>
         </View>
       </View>
 
@@ -86,7 +91,7 @@ export default function DashboardScreen() {
                 key={r.room.id}
                 onPress={() => nav.navigate('RoomDetail', { roomId: r.room.id })}
                 accessibilityRole="button"
-                accessibilityLabel={`Room ${r.room.name}, ${tile.label}`}
+                accessibilityLabel={`${r.room.name}, ${tile.label}`}
                 style={[styles.tile, { backgroundColor: tile.bg }]}
               >
                 <T variant="caption" numberOfLines={1} style={{ color: tile.fg, fontWeight: '800' }}>
@@ -123,7 +128,7 @@ export default function DashboardScreen() {
               <View style={{ flex: 1, paddingRight: space.md }}>
                 <T variant="title">{d.lease.tenantName}</T>
                 <T variant="caption" tone="muted">
-                  Room {d.lease.roomName}
+                  {d.lease.roomName}
                   {d.oldestOverdueDate
                     ? ` · ${daysBetween(d.oldestOverdueDate, today())} days late (since ${formatDate(d.oldestOverdueDate)})`
                     : ''}

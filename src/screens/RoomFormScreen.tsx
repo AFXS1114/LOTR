@@ -109,7 +109,7 @@ export default function RoomFormScreen({ route, navigation }: Props) {
         });
       }
 
-      toast(roomId ? 'Room updated' : `Room ${name.trim()} added`);
+      toast(roomId ? 'Room updated' : `${name.trim()} added`);
       navigation.goBack();
     } catch (e) {
       setFormError(errorMessage(e));

@@ -65,7 +65,7 @@ export default function RoomsScreen() {
                 <Card key={room.id} onPress={() => nav.navigate('RoomDetail', { roomId: room.id })}>
                   <View style={styles.row}>
                     <View style={{ flex: 1, paddingRight: 12 }}>
-                      <T variant="h2">Room {room.name}</T>
+                      <T variant="h2">{room.name}</T>
                       <T tone="muted">{money(room.monthlyRateMinor)} / month</T>
                       {lease ? (
                         <T variant="caption" style={{ marginTop: 6, color: colors.text }}>

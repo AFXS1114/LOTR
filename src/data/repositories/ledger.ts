@@ -137,6 +137,35 @@ export async function computeDues(x: Exec): Promise<DueRow[]> {
   );
 }
 
+export interface CollectionRecord extends Payment {
+  tenantName: string;
+  roomName: string;
+}
+
+interface CollectionRow extends PaymentRow {
+  tenant_name: string;
+  room_name: string;
+}
+
+export async function listPaymentsInMonth(period: string): Promise<CollectionRecord[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<CollectionRow>(
+    `SELECT p.*, t.full_name AS tenant_name, r.name AS room_name
+     FROM payments p
+     JOIN leases l ON l.id = p.lease_id
+     JOIN tenants t ON t.id = l.tenant_id
+     JOIN rooms r ON r.id = l.room_id
+     WHERE p.deleted = 0 AND l.deleted = 0 AND substr(p.paid_at, 1, 7) = ?
+     ORDER BY p.paid_at DESC, p.created_at DESC`,
+    [period],
+  );
+  return rows.map((r) => ({
+    ...toPayment(r),
+    tenantName: r.tenant_name,
+    roomName: r.room_name,
+  }));
+}
+
 export async function sumPaymentsInMonth(period: string): Promise<number> {
   const db = await getDb();
   const row = await db.getFirstAsync<{ total: number | null }>(

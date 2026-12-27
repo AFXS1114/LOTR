@@ -37,7 +37,7 @@ export default function MoveOutScreen({ route, navigation }: Props) {
     setFormError(null);
     try {
       await repo.leases.moveOut(leaseId, endDate);
-      toast(`${lease.tenantName} moved out of Room ${lease.roomName}`);
+      toast(`${lease.tenantName} moved out of ${lease.roomName}`);
       navigation.goBack();
     } catch (e) {
       setFormError(errorMessage(e));
@@ -49,7 +49,7 @@ export default function MoveOutScreen({ route, navigation }: Props) {
   const submit = () =>
     confirm({
       title: 'Confirm move-out?',
-      message: `${lease.tenantName} will be moved out of Room ${lease.roomName} on ${formatDate(endDate)}. The room becomes available. This can’t be undone.`,
+      message: `${lease.tenantName} will be moved out of ${lease.roomName} on ${formatDate(endDate)}. The room becomes available. This can’t be undone.`,
       confirmLabel: 'Move out',
       destructive: true,
       onConfirm: doMoveOut,
@@ -61,7 +61,7 @@ export default function MoveOutScreen({ route, navigation }: Props) {
       <Card>
         <T variant="h2">{lease.tenantName}</T>
         <T tone="muted" style={{ marginBottom: 8 }}>
-          Room {lease.roomName} · since {formatDate(lease.startDate)}
+          {lease.roomName} · since {formatDate(lease.startDate)}
         </T>
         <KeyValue label="Balance owed" value={money(Math.max(0, ledger.balanceMinor))} valueTone={ledger.balanceMinor > 0 ? 'danger' : 'success'} />
         <KeyValue label="Security deposit held" value={money(lease.depositMinor)} />

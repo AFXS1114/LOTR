@@ -149,7 +149,7 @@ export async function moveIn(input: MoveInInput): Promise<LeaseView> {
       `SELECT id FROM leases WHERE room_id = ? AND status = 'active' AND deleted = 0`,
       [input.roomId],
     );
-    if (occupied) throw new DomainError(`Room ${room.name} is already occupied.`);
+    if (occupied) throw new DomainError(`${room.name} is already occupied.`);
 
     await tx.runAsync(
       `INSERT INTO leases

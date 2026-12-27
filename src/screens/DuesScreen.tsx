@@ -80,7 +80,7 @@ export default function DuesScreen() {
                   <View style={{ flex: 1, paddingRight: space.md }}>
                     <T variant="title">{d.lease.tenantName}</T>
                     <T variant="caption" tone="muted">
-                      Room {d.lease.roomName}
+                      {d.lease.roomName}
                       {d.lease.status === 'ended' ? ' · moved out' : ''}
                     </T>
                     {d.oldestOverdueDate ? (

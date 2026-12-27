@@ -143,7 +143,7 @@ export default function MeterReadingScreen({ route }: Props) {
 
   return (
     <Screen>
-      <T variant="h1">Room {data.room.name}</T>
+      <T variant="h1">{data.room.name}</T>
 
       <View style={styles.stepper}>
         <Pressable onPress={() => setPeriod(addMonths(period, -1))} hitSlop={10} accessibilityLabel="Previous month">

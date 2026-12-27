@@ -45,14 +45,14 @@ export default function RoomDetailScreen({ route, navigation }: Props) {
 
   const deleteRoom = () =>
     confirm({
-      title: `Delete Room ${room.name}?`,
+      title: `Delete ${room.name}?`,
       message: 'The room will be removed from your list. Past tenant and payment history stays in your records.',
       confirmLabel: 'Delete room',
       destructive: true,
       onConfirm: async () => {
         try {
           await repo.rooms.remove(room.id);
-          toast(`Room ${room.name} deleted`);
+          toast(`${room.name} deleted`);
           navigation.goBack();
         } catch (e) {
           toast(errorMessage(e), 'error');
@@ -64,7 +64,7 @@ export default function RoomDetailScreen({ route, navigation }: Props) {
     <Screen>
       <Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <T variant="h1">Room {room.name}</T>
+          <T variant="h1">{room.name}</T>
           <Badge label={active ? 'Occupied' : 'Available'} tone={active ? 'neutral' : 'success'} />
         </View>
         <T tone="muted" style={{ marginTop: 4 }}>

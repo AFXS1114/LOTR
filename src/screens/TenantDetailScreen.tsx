@@ -92,7 +92,7 @@ export default function TenantDetailScreen({ route, navigation }: Props) {
           return (
             <Card key={l.id}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <T variant="h2">Room {l.roomName}</T>
+                <T variant="h2">{l.roomName}</T>
                 {d && d.overdueMinor > 0 ? (
                   <Badge label="Overdue" tone="danger" />
                 ) : d && d.balanceMinor > 0 ? (
@@ -118,7 +118,7 @@ export default function TenantDetailScreen({ route, navigation }: Props) {
           <SectionTitle title="Past rooms" />
           {past.map((l) => (
             <Card key={l.id} onPress={() => navigation.navigate('Ledger', { leaseId: l.id })}>
-              <T variant="title">Room {l.roomName}</T>
+              <T variant="title">{l.roomName}</T>
               <T variant="caption" tone="muted">
                 {formatDate(l.startDate)} to {l.endDate ? formatDate(l.endDate) : '—'}
               </T>

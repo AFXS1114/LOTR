@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { repo, errorMessage } from '../data';
 import { useFocusQuery } from '../hooks/useFocusQuery';
 import { useSettings } from '../context/Settings';
@@ -40,7 +39,6 @@ function getYearOptions() {
 export default function SettingsScreen() {
   const { settings, reload } = useSettings();
   const toast = useToast();
-  const insets = useSafeAreaInsets();
   const { data, loading, error, retry, refresh } = useFocusQuery(async () => {
     const [rooms, motherBills] = await Promise.all([repo.rooms.list(), repo.motherBills.list()]);
     return { rooms, motherBills };
@@ -263,7 +261,7 @@ export default function SettingsScreen() {
           {rooms.map((r) => (
             <View key={r.id}>
               <MoneyField
-                label={`Room ${r.name}`}
+                label={r.name}
                 value={roomRates[r.id] ?? ''}
                 onChangeText={(t) => setRoomRates((p) => ({ ...p, [r.id]: t }))}
                 prefix={symbol}
@@ -282,55 +280,65 @@ export default function SettingsScreen() {
         RentApp keeps all records on this device. Online sync is planned for a future update.
       </T>
 
-      <Modal visible={modalKind !== null} transparent animationType="slide" onRequestClose={() => setModalKind(null)}>
-        <Pressable style={styles.backdrop} onPress={() => setModalKind(null)} />
-        <View style={[styles.sheet, { paddingBottom: space.xl + insets.bottom }]}>
-          <T variant="h2" style={{ marginBottom: space.sm }}>
-            Record mother {modalLabel.toLowerCase()} consumption
-          </T>
-          <ErrorBanner message={modalError} />
-          <T variant="caption" tone="muted" style={{ marginBottom: space.xs, fontWeight: '600' }}>
-            For the month of
-          </T>
-          <View style={styles.row}>
-            <View style={styles.half}>
-              <SelectField label="Month" value={modalMonth} onChange={setModalMonth} options={MONTHS} />
-            </View>
-            <View style={styles.half}>
-              <SelectField label="Year" value={modalYear} onChange={setModalYear} options={getYearOptions()} />
-            </View>
+      <Modal
+        visible={modalKind !== null}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setModalKind(null)}
+      >
+        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setModalKind(null)} />
+          <View style={styles.modalCard}>
+            <ScrollView keyboardShouldPersistTaps="handled" bounces={false} showsVerticalScrollIndicator={false}>
+              <T variant="h2" style={{ marginBottom: space.sm }}>
+                Record mother {modalLabel.toLowerCase()} consumption
+              </T>
+              <ErrorBanner message={modalError} />
+              <T variant="caption" tone="muted" style={{ marginBottom: space.xs, fontWeight: '600' }}>
+                For the month of
+              </T>
+              <View style={styles.row}>
+                <View style={styles.half}>
+                  <SelectField label="Month" value={modalMonth} onChange={setModalMonth} options={MONTHS} />
+                </View>
+                <View style={styles.half}>
+                  <SelectField label="Year" value={modalYear} onChange={setModalYear} options={getYearOptions()} />
+                </View>
+              </View>
+              <View style={styles.row}>
+                <View style={styles.half}>
+                  <TextField
+                    label={`${modalUnit} consumed`}
+                    value={modalConsumed}
+                    onChangeText={setModalConsumed}
+                    keyboardType="decimal-pad"
+                    placeholder="e.g. 1000"
+                    error={modalErrors.consumed}
+                  />
+                </View>
+                <View style={styles.half}>
+                  <MoneyField
+                    label={`Rate per ${modalUnit}`}
+                    value={modalRate}
+                    onChangeText={setModalRate}
+                    prefix={symbol}
+                    placeholder="e.g. 20.00"
+                    error={modalErrors.rate}
+                  />
+                </View>
+              </View>
+              <View style={styles.modalActions}>
+                <View style={styles.half}>
+                  <Button title="Cancel" variant="secondary" onPress={() => setModalKind(null)} />
+                </View>
+                <View style={styles.half}>
+                  <Button title="Save" onPress={saveMotherRecord} loading={modalSaving} />
+                </View>
+              </View>
+            </ScrollView>
           </View>
-          <View style={styles.row}>
-            <View style={styles.half}>
-              <TextField
-                label={`${modalUnit} consumed`}
-                value={modalConsumed}
-                onChangeText={setModalConsumed}
-                keyboardType="decimal-pad"
-                placeholder="e.g. 1000"
-                error={modalErrors.consumed}
-              />
-            </View>
-            <View style={styles.half}>
-              <MoneyField
-                label={`Rate per ${modalUnit}`}
-                value={modalRate}
-                onChangeText={setModalRate}
-                prefix={symbol}
-                placeholder="e.g. 20.00"
-                error={modalErrors.rate}
-              />
-            </View>
-          </View>
-          <View style={styles.modalActions}>
-            <View style={styles.half}>
-              <Button title="Cancel" variant="secondary" onPress={() => setModalKind(null)} />
-            </View>
-            <View style={styles.half}>
-              <Button title="Save" onPress={saveMotherRecord} loading={modalSaving} />
-            </View>
-          </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </FormScreen>
   );
@@ -352,15 +360,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  backdrop: {
+  modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(10,20,40,0.45)',
+    justifyContent: 'center',
+    padding: space.lg,
   },
-  sheet: {
+  modalCard: {
     backgroundColor: colors.surface,
     padding: space.lg,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderRadius: 20,
+    maxHeight: '90%',
   },
   modalActions: {
     flexDirection: 'row',

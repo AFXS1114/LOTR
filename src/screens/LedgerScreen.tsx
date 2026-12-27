@@ -72,7 +72,7 @@ export default function LedgerScreen({ route, navigation }: Props) {
       <Card>
         <T variant="h1">{lease.tenantName}</T>
         <T tone="muted" style={{ marginBottom: 8 }}>
-          Room {lease.roomName} · {lease.status === 'ended' && lease.endDate ? `moved out ${formatDate(lease.endDate)}` : `since ${formatDate(lease.startDate)}`}
+          {lease.roomName} · {lease.status === 'ended' && lease.endDate ? `moved out ${formatDate(lease.endDate)}` : `since ${formatDate(lease.startDate)}`}
         </T>
         <KeyValue label="Total billed" value={money(ledger.totalChargedMinor)} />
         <KeyValue label="Total paid" value={money(ledger.totalPaidMinor)} />

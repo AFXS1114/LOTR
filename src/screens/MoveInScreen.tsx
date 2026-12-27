@@ -94,7 +94,7 @@ export default function MoveInScreen({ route, navigation }: Props) {
     setSaving(true);
     try {
       await repo.leases.moveIn({ tenantId, roomId, startDate, monthlyRentMinor: rentMinor, depositMinor, dueDay: day });
-      toast(`${tenant?.tenant.fullName ?? 'Tenant'} moved into Room ${room?.room.name ?? ''}`);
+      toast(`${tenant?.tenant.fullName ?? 'Tenant'} moved into ${room?.room.name ?? ''}`);
       navigation.goBack();
     } catch (e) {
       setFormError(errorMessage(e));
@@ -115,7 +115,7 @@ export default function MoveInScreen({ route, navigation }: Props) {
         options={data.tenants.map((t) => ({
           value: t.tenant.id,
           label: t.tenant.fullName,
-          sublabel: t.activeLeases.length ? `Currently in Room ${t.activeLeases.map((l) => l.roomName).join(', ')}` : undefined,
+          sublabel: t.activeLeases.length ? `Currently in ${t.activeLeases.map((l) => l.roomName).join(', ')}` : undefined,
         }))}
       />
       <SelectField
@@ -129,7 +129,7 @@ export default function MoveInScreen({ route, navigation }: Props) {
         }}
         options={(fixedRoom ? data.rooms.filter((r) => r.room.id === fixedRoom) : availableRooms).map((r) => ({
           value: r.room.id,
-          label: `Room ${r.room.name}`,
+          label: r.room.name,
           sublabel: `${money(r.room.monthlyRateMinor)} / month`,
         }))}
         emptyText="No rooms are available."

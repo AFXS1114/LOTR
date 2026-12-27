@@ -20,6 +20,7 @@ import TenantFormScreen from '../screens/TenantFormScreen';
 import MoveInScreen from '../screens/MoveInScreen';
 import MoveOutScreen from '../screens/MoveOutScreen';
 import LedgerScreen from '../screens/LedgerScreen';
+import CollectionsScreen from '../screens/CollectionsScreen';
 import PaymentFormScreen from '../screens/PaymentFormScreen';
 import ChargeFormScreen from '../screens/ChargeFormScreen';
 
@@ -88,6 +89,7 @@ export default function AppNavigator() {
           <Stack.Screen name="MoveIn" component={MoveInScreen} options={{ title: 'Move in' }} />
           <Stack.Screen name="MoveOut" component={MoveOutScreen} options={{ title: 'Move out' }} />
           <Stack.Screen name="Ledger" component={LedgerScreen} options={{ title: 'Dues and payments' }} />
+          <Stack.Screen name="Collections" component={CollectionsScreen} options={{ title: 'Collection records' }} />
           <Stack.Screen name="PaymentForm" component={PaymentFormScreen} options={{ title: 'Record payment' }} />
           <Stack.Screen name="ChargeForm" component={ChargeFormScreen} options={{ title: 'Add charge' }} />
         </Stack.Navigator>

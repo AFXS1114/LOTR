@@ -19,6 +19,7 @@ export type RootStackParamList = {
   MoveIn: { tenantId?: string; roomId?: string } | undefined;
   MoveOut: { leaseId: string };
   Ledger: { leaseId: string };
+  Collections: { period?: string } | undefined;
   PaymentForm: { leaseId: string };
   ChargeForm: { leaseId: string };
 };
